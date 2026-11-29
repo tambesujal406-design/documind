@@ -1,6 +1,6 @@
 # DocuMind: Tasks
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 Shared task tracker (see TD-013 in `TECHNICAL_DECISIONS.md`). Before starting a milestone, put your name in the Owner column inside your pull request. One milestone has one owner. Status is Todo, In progress or Done.
 
@@ -24,7 +24,7 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 | ID | Milestone | Owner | Status |
 |---|---|---|---|
-| P2.1 | Design tokens, light and dark theme, layout shell (TD-021) | Sujal | In progress: built and checked in the sandbox, waiting for the owner's laptop check and the merge |
+| P2.1 | Design tokens, light and dark theme, layout shell (TD-021) | Sujal | In progress: built; build and dark-mode view confirmed on the owner's laptop (2026-11-28); waiting for its pull request and the merge |
 | P2.2 | Documents dashboard (cards, status badges, empty state) | Sujal | Todo |
 | P2.3 | Upload UI and processing, failed and retry states | Sujal | Todo |
 | P2.4 | Chat UI with citation chips (mock data) | Sujal | Todo |
@@ -45,7 +45,6 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 | Action | Who | By | Reference |
 |---|---|---|---|
-| Build and look at P2.1 on the laptop: `npm run build`, then `npm run dev`; check light, dark, System and phone width; report any error word for word (especially an icon name that does not exist) | Owner | Before the P2.1 pull request is merged | TD-021 |
 | Open the P1.7c pull request, ask the collaborator to read it (TD-013), merge it, then open the P2.1 pull request | Owner (collaborator reads) | Merge P1.7c first, so the P2.1 pull request shows only its own commits | `PROJECT_STATE.md` |
 | Enable two-factor authentication on the GitHub account (GitHub shows a banner: required before 2027-01-08, or the account is restricted) | Owner, and the collaborator if they see the same banner | 2027-01-08 | TD-020 |
 | Follow `SETUP_GUIDE.md` on your own computer and report every step that fails (the first test of a fresh clone on a second computer) | Collaborator | Before the first pull request | `SETUP_GUIDE.md` |

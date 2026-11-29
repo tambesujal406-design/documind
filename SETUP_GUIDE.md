@@ -137,6 +137,6 @@ The full rules are in `TECHNICAL_DECISIONS.md` (TD-010, TD-011 and TD-013). In s
 |---|---|
 | Backend: clean rebuild of `.venv` from `requirements-dev.txt`, then tests and the dependency check | Yes, 2026-11-25 |
 | Frontend: delete `node_modules`, `npm ci`, then `npm run build` (output identical to the previous build) | Yes, 2026-11-25 |
-| Both servers running together, with the badge going green, red and green again | Yes, 2026-11-24 (the badge was on the page then; since P2.1 it is in the sidebar, and that has not been seen on the laptop yet) |
+| Both servers running together, with the badge going green, red and green again | Yes, 2026-11-24 (the badge was on the page then; since P2.1 it is in the sidebar, where the "not reachable" state was seen on the laptop on 2026-11-28 and the green state has not been seen yet) |
 | A fresh `git clone` followed by this guide, on a second computer | Not yet. The first collaborator's setup is the real test; fix any gaps in a pull request |
 | macOS or Linux | Not tested |
