@@ -1,101 +1,99 @@
-import { useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
-import { ApiNotConfiguredError, getHealth } from './api.ts'
+import { AppShell } from './components/AppShell.tsx'
 
-/** What the page knows about the backend right now. */
-type BackendStatus =
-  | { kind: 'checking' }
-  | { kind: 'connected'; service: string }
-  | { kind: 'not-configured' }
-  | { kind: 'unreachable' }
-
-/** Ask the backend once, when the page opens, and report what happened. */
-function useBackendStatus(): BackendStatus {
-  const [status, setStatus] = useState<BackendStatus>({ kind: 'checking' })
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getHealth(controller.signal)
-      .then((health) => {
-        if (controller.signal.aborted) return
-        setStatus({ kind: 'connected', service: health.service })
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return
-        setStatus(
-          error instanceof ApiNotConfiguredError
-            ? { kind: 'not-configured' }
-            : { kind: 'unreachable' },
-        )
-      })
-
-    // If the page closes (or React re-runs this effect), drop the request and
-    // ignore its result so an old answer can never overwrite a newer one.
-    return () => controller.abort()
-  }, [])
-
-  return status
-}
-
-type Badge = {
-  label: string
-  hint?: string
-  pill: string
-  dot: string
-}
-
-/** How each status looks. Full class names are written out so Tailwind can find them. */
-function describe(status: BackendStatus): Badge {
-  switch (status.kind) {
-    case 'checking':
-      return {
-        label: 'Checking the backend…',
-        pill: 'bg-amber-50 text-amber-800 ring-amber-200',
-        dot: 'bg-amber-500 animate-pulse',
-      }
-    case 'connected':
-      return {
-        label: `Backend connected (${status.service})`,
-        pill: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-        dot: 'bg-emerald-500',
-      }
-    case 'not-configured':
-      return {
-        label: 'Backend address not set',
-        hint: 'Copy .env.example to .env.local, then restart npm run dev.',
-        pill: 'bg-rose-50 text-rose-800 ring-rose-200',
-        dot: 'bg-rose-500',
-      }
-    case 'unreachable':
-      return {
-        label: 'Backend not reachable',
-        hint: 'Start it with: python -m uvicorn app.main:app --reload',
-        pill: 'bg-rose-50 text-rose-800 ring-rose-200',
-        dot: 'bg-rose-500',
-      }
-  }
+/** One colour sample in the design preview. The class is written out in full so Tailwind can find it. */
+function Swatch({ name, fill }: { name: string; fill: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true" className={`h-9 w-9 shrink-0 rounded-lg border border-line ${fill}`} />
+      <span className="text-sm text-ink-soft">{name}</span>
+    </div>
+  )
 }
 
 function App() {
-  const badge = describe(useBackendStatus())
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200">
-        <FileText className="h-8 w-8" aria-hidden="true" />
+    <AppShell>
+      <div className="flex flex-col gap-1">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          Documents
+        </h1>
+        <p className="max-w-prose text-ink-soft">Understand Documents. Discover Intelligence.</p>
       </div>
-      <h1 className="text-4xl font-bold tracking-tight text-slate-900">DocuMind</h1>
-      <p className="max-w-md text-lg text-slate-600">Understand Documents. Discover Intelligence.</p>
-      <div
-        role="status"
-        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset ${badge.pill}`}
+
+      <section
+        aria-labelledby="empty-title"
+        className="mt-8 flex flex-col items-center gap-4 rounded-card border border-dashed border-line bg-surface px-6 py-14 text-center shadow-card"
       >
-        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${badge.dot}`} />
-        {badge.label}
-      </div>
-      {badge.hint && <p className="max-w-md text-sm text-slate-500">{badge.hint}</p>}
-    </main>
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-strong">
+          <FileText className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <h2 id="empty-title" className="font-display text-xl font-semibold text-ink">
+          No documents yet
+        </h2>
+        <p className="max-w-md text-ink-soft">
+          Uploading PDFs arrives in an upcoming step. Until then this page previews the app layout
+          and the design language.
+        </p>
+        <button
+          type="button"
+          disabled
+          className="mt-2 cursor-not-allowed rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg opacity-50"
+        >
+          Upload PDF
+        </button>
+      </section>
+
+      <section
+        aria-labelledby="preview-title"
+        className="mt-8 rounded-card border border-line bg-surface p-6 shadow-card"
+      >
+        <div className="flex items-center gap-2">
+          <h2 id="preview-title" className="font-display text-xl font-semibold text-ink">
+            Design language
+          </h2>
+          <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+            Temporary preview
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-5">
+          <Swatch name="Brand" fill="bg-brand" />
+          <Swatch name="Highlighter" fill="bg-mark" />
+          <Swatch name="Success" fill="bg-ok" />
+          <Swatch name="Warning" fill="bg-warn" />
+          <Swatch name="Error" fill="bg-bad" />
+        </div>
+
+        <p className="mt-6 max-w-prose leading-relaxed text-ink">
+          Example answer text, with citations that point back into the document{' '}
+          <span className="rounded-md bg-mark/40 px-1.5 py-0.5 text-xs font-semibold text-mark-ink dark:bg-mark/25">
+            p. 12
+          </span>{' '}
+          and{' '}
+          <span className="rounded-md bg-mark/40 px-1.5 py-0.5 text-xs font-semibold text-mark-ink dark:bg-mark/25">
+            p. 14
+          </span>
+          .
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-hover"
+          >
+            Primary action
+          </button>
+          <button
+            type="button"
+            className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sunken"
+          >
+            Secondary
+          </button>
+          <span className="text-sm text-ink-faint">Press Tab to see the keyboard focus ring.</span>
+        </div>
+      </section>
+    </AppShell>
   )
 }
 

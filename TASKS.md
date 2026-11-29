@@ -1,6 +1,6 @@
 # DocuMind: Tasks
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 Shared task tracker (see TD-013 in `TECHNICAL_DECISIONS.md`). Before starting a milestone, put your name in the Owner column inside your pull request. One milestone has one owner. Status is Todo, In progress or Done.
 
@@ -20,6 +20,17 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 | P1.7b | Close Phase 1: clean-install rehearsal, `SETUP_GUIDE.md`, lint plan, PyMuPDF licence decision (AGPL-3.0) and `LICENSE`, README | Sujal | Done |
 | P1.7c | After the P1.7b merge: collaborator invited and accepted; repository found public and kept public, so history checked for secrets, secret scanning, push protection and dependency alerts confirmed or switched on, ruleset "Protect main" added and tested (TD-020); tag `phase-1-complete` | Sujal | Done |
 
+## Phase 2: Frontend design and implementation
+
+| ID | Milestone | Owner | Status |
+|---|---|---|---|
+| P2.1 | Design tokens, light and dark theme, layout shell (TD-021) | Sujal | In progress: built; build and dark-mode view confirmed on the owner's laptop (2026-11-28); waiting for its pull request and the merge |
+| P2.2 | Documents dashboard (cards, status badges, empty state) | Sujal | Todo |
+| P2.3 | Upload UI and processing, failed and retry states | Sujal | Todo |
+| P2.4 | Chat UI with citation chips (mock data) | Sujal | Todo |
+| P2.5 | Summary, comparison and study screens (skeletons) | Sujal | Todo |
+| P2.6 | Loading, error and empty-state polish | Sujal | Todo |
+
 ## Decisions waiting
 
 | Decision | Needed by | Reference |
@@ -34,6 +45,7 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 | Action | Who | By | Reference |
 |---|---|---|---|
+| Open the P1.7c pull request, ask the collaborator to read it (TD-013), merge it, then open the P2.1 pull request | Owner (collaborator reads) | Merge P1.7c first, so the P2.1 pull request shows only its own commits | `PROJECT_STATE.md` |
 | Enable two-factor authentication on the GitHub account (GitHub shows a banner: required before 2027-01-08, or the account is restricted) | Owner, and the collaborator if they see the same banner | 2027-01-08 | TD-020 |
 | Follow `SETUP_GUIDE.md` on your own computer and report every step that fails (the first test of a fresh clone on a second computer) | Collaborator | Before the first pull request | `SETUP_GUIDE.md` |
 | Raise Required approvals on `main` from 0 to 1, so each person reviews the other's pull requests | Both agree | After the collaborator's first pull request | TD-020 |
@@ -41,4 +53,4 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 ## Later phases
 
-Milestones for Phases 2 to 11 are listed in `DEVELOPMENT_ROADMAP.md` and are copied into this file when each phase starts.
+Milestones for Phases 3 to 11 are listed in `DEVELOPMENT_ROADMAP.md` and are copied into this file when each phase starts.

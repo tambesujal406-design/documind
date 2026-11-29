@@ -4,7 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>DocuMind</title>
+    <!--
+      Sets the colour theme before the page is painted, so a dark-mode user never
+      sees a white flash. It mirrors readPreference() and applyTheme() in
+      src/theme.ts: keep the two in step (storage key "documind-theme").
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('documind-theme')
+          var wantsDark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', wantsDark)
+          document.documentElement.style.colorScheme = wantsDark ? 'dark' : 'light'
+        } catch (error) {
+          /* Storage blocked: the page falls back to the light theme. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

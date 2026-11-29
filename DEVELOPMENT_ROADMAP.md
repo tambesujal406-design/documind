@@ -1,6 +1,6 @@
 # DocuMind: Development Roadmap
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 ## How to read this
 
@@ -53,7 +53,7 @@ Exit criteria: both servers run on the owner's laptop, the repository is on GitH
 
 The UI is built against a typed mock-data layer that mirrors the planned API shapes, so Phase 3 replaces mocks without rewrites.
 
-- P2.1 Design tokens, light and dark theme, layout shell.
+- P2.1 Design tokens, light and dark theme, layout shell. Built 2026-11-28 and run on the owner's laptop (TD-021); waiting for its pull request and the merge.
 - P2.2 Documents dashboard (cards, status badges, empty state).
 - P2.3 Upload UI and processing, failed and retry states.
 - P2.4 Chat UI with citation chips (mock data).

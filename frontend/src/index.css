@@ -1,1 +1,161 @@
 @import "tailwindcss";
+
+/*
+  DocuMind design tokens.
+
+  Identity: paper and ink, with a highlighter. Warm paper neutrals, an ink-indigo
+  brand colour, and one amber "highlighter" colour that is reserved for citations
+  (the page numbers that point back into a document).
+
+  How it works, in three steps:
+  1. Every colour is a plain CSS variable (--canvas, --ink, ...). `:root` holds
+     the light values and `.dark` holds the dark ones. Changing the class on
+     <html> re-colours the whole page.
+  2. `@theme inline` gives each variable a Tailwind name, so `bg-surface`,
+     `text-ink` or `border-line` work as normal utilities. "inline" keeps the
+     utilities pointing at the variables, which is what lets the dark class win.
+  3. Components use only these names, never raw colours, so they need very few
+     `dark:` rules.
+
+  Text pairs were checked against WCAG AA (4.5:1) with a contrast script: see
+  TD-021 in TECHNICAL_DECISIONS.md.
+*/
+
+/* `dark:` rules apply when <html> carries the "dark" class (set by theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. Raw values: light theme. */
+:root {
+  --canvas: #f7f5f0; /* page background: warm paper */
+  --surface: #ffffff; /* cards and panels */
+  --sunken: #efece4; /* subtle fills, hover backgrounds */
+  --line: #e2ddd0; /* borders and dividers */
+
+  --ink: #1a1c2b; /* main text */
+  --ink-soft: #494d5e; /* secondary text */
+  --ink-faint: #666a7a; /* hints and captions */
+
+  --brand: #4f46e5; /* primary fills (buttons, logo) */
+  --brand-hover: #4338ca;
+  --brand-strong: #4036c9; /* brand-coloured text on light backgrounds */
+  --brand-soft: #ece9fd; /* tinted backgrounds */
+  --brand-fg: #ffffff; /* text on a brand fill */
+  --ring: #4f46e5; /* keyboard focus outline */
+
+  --mark: #f6c945; /* the highlighter: citations only */
+  --mark-ink: #4a3600;
+
+  --ok: #12805c;
+  --ok-soft: #e3f4ec;
+  --ok-ink: #0b5a40;
+  --warn: #c2570c; /* orange, so a warning is never mistaken for the yellow citation highlighter */
+  --warn-soft: #fdebdc;
+  --warn-ink: #86380a;
+  --bad: #c2334d;
+  --bad-soft: #fbe6ea;
+  --bad-ink: #8f1d33;
+
+  --elevation-card: 0 1px 2px rgb(26 28 43 / 0.05), 0 12px 32px -18px rgb(26 28 43 / 0.25);
+}
+
+/* 1b. Raw values: dark theme ("ink"). */
+.dark {
+  --canvas: #0f1117;
+  --surface: #171a23;
+  --sunken: #1e2230;
+  --line: #2b3040;
+
+  --ink: #ece9e1;
+  --ink-soft: #b7bac7;
+  --ink-faint: #8e92a3;
+
+  --brand: #5a52e6;
+  --brand-hover: #4a42d4;
+  --brand-strong: #a9a6ff;
+  --brand-soft: #24264d;
+  --brand-fg: #ffffff;
+  --ring: #a9a6ff;
+
+  --mark: #e8bf3c;
+  --mark-ink: #f5dc8a;
+
+  --ok: #3ecf9a;
+  --ok-soft: #12302a;
+  --ok-ink: #7fe3bd;
+  --warn: #f08a4b;
+  --warn-soft: #3a2314;
+  --warn-ink: #f8bc92;
+  --bad: #f0647b;
+  --bad-soft: #3a1822;
+  --bad-ink: #ff9eae;
+
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -18px rgb(0 0 0 / 0.6);
+}
+
+/* 2. Tailwind names for the variables above. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-ink: var(--bad-ink);
+
+  --shadow-card: var(--elevation-card);
+}
+
+/* 3. Values that are the same in both themes. */
+@theme {
+  /* Headings use the system's book serif: no font download, a "printed page" feel. */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One focus style for every keyboard-focusable thing. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--mark) 55%, transparent);
+    color: var(--ink);
+  }
+}
