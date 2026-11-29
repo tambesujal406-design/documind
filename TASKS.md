@@ -25,7 +25,7 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 | ID | Milestone | Owner | Status |
 |---|---|---|---|
 | P2.1 | Design tokens, light and dark theme, layout shell (TD-021) | Sujal | In progress: built; build and dark-mode view confirmed on the owner's laptop (2026-11-28); waiting for its pull request and the merge |
-| P2.2 | Documents dashboard (cards, status badges, empty state) | Sujal | Todo |
+| P2.2 | Documents dashboard (cards, status badges, empty state, search, filter, sort) (TD-022) | Sujal | In progress: built and checked in the sandbox; waiting for the P2.1 merge, the owner's laptop check and its pull request |
 | P2.3 | Upload UI and processing, failed and retry states | Sujal | Todo |
 | P2.4 | Chat UI with citation chips (mock data) | Sujal | Todo |
 | P2.5 | Summary, comparison and study screens (skeletons) | Sujal | Todo |
@@ -45,6 +45,7 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 | Action | Who | By | Reference |
 |---|---|---|---|
+| Fetch the P2.2 bundle, run `npm run build` and `npm run dev`, and look at the Documents screen (light, dark, phone width, and `?mock=empty`, `?mock=error`, `?mock=slow`); report any error word for word, especially about the `Search` or `Upload` icons | Owner | Before the P2.2 pull request is merged | TD-022 |
 | Open the P1.7c pull request, ask the collaborator to read it (TD-013), merge it, then open the P2.1 pull request | Owner (collaborator reads) | Merge P1.7c first, so the P2.1 pull request shows only its own commits | `PROJECT_STATE.md` |
 | Enable two-factor authentication on the GitHub account (GitHub shows a banner: required before 2027-01-08, or the account is restricted) | Owner, and the collaborator if they see the same banner | 2027-01-08 | TD-020 |
 | Follow `SETUP_GUIDE.md` on your own computer and report every step that fails (the first test of a fresh clone on a second computer) | Collaborator | Before the first pull request | `SETUP_GUIDE.md` |
