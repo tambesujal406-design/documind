@@ -1,6 +1,6 @@
 # DocuMind: Technical Decisions
 
-Last updated: 2026-11-29 (P2.2 recorded)
+Last updated: 2026-11-30 (P2.2 recorded; P1.7c and P2.1 merged)
 
 Status legend: **Accepted** = approved by the owner. **Provisional** = sensible default, to be tuned or verified. **Deferred** = decided later, after live checks.
 
@@ -18,6 +18,7 @@ Status legend: **Accepted** = approved by the owner. **Provisional** = sensible 
 - 2026-11-28: P2.1 recorded as TD-021 (design tokens, light and dark theme, layout shell). It is Provisional until the owner has seen it on the laptop. TD-018 and TD-019 gain one note each. Per TD-013 a new decision record needs the collaborator's agreement too, which is asked for in the pull request.
 - 2026-11-29: TD-021 updated after the owner built and ran P2.1 on the laptop (the build passed) and after the warning colour was changed from amber to orange.
 - 2026-11-29: P2.2 recorded as TD-022 (the Documents screen and its sample-data layer). It is Provisional until the owner has built it on the laptop. TD-021's note about the temporary page is updated.
+- 2026-11-30: GitHub shows pull requests #6 (P1.7c, TD-020) and #7 (P2.1, TD-021) merged on 2026-11-29. TD-021 is now Accepted by the owner. The collaborator's agreement to TD-020 and TD-021 (TD-013) is not recorded yet.
 
 ---
 
@@ -301,9 +302,9 @@ Found and set up in P1.7c on 2026-11-27, from the owner's screenshots of GitHub'
 - **If the repository is ever made private again,** the ruleset and branch protection stop being available on GitHub Free (documentation read 2026-11-26), and Vercel Hobby collaboration is limited (TD-014). Re-check before doing it.
 - **Left for later:** a final full-history secret scan and a review of these settings in P11.1; private vulnerability reporting, CodeQL and malware alerts as optional extras; raising Required approvals.
 
-## TD-021 Design tokens, theme and layout shell (Provisional, 2026-11-28)
+## TD-021 Design tokens, theme and layout shell (Accepted by the owner, 2026-11-29)
 
-Built in P2.1 by Claude in its own sandbox, after the owner asked for the project to be carried forward without step-by-step confirmation. The owner built it and ran it on the laptop on 2026-11-28 and saw it in dark mode; it becomes Accepted when its pull request is merged. It carries out the "colours, fonts, spacing and dark mode become design tokens" plan of TD-018.
+Built in P2.1 by Claude in its own sandbox, after the owner asked for the project to be carried forward without step-by-step confirmation. The owner built it and ran it on the laptop on 2026-11-28 and saw it in dark mode; its pull request (#7) was merged on 2026-11-29, so the owner has accepted it. The collaborator's agreement (TD-013) is not recorded yet. It carries out the "colours, fonts, spacing and dark mode become design tokens" plan of TD-018.
 
 - **Visual identity: "paper and ink with a highlighter".** Warm paper-coloured neutrals (not cold grey), one ink-indigo brand colour, and one amber "highlighter" colour that means a citation and nothing else (the same amber is the bar in the logo). Success, warning and error have their own colour sets. Warning is orange (light `#c2570c`, dark `#f08a4b`), so the highlighter never means a warning. The first draft used an amber close to the highlighter, which the owner's dark-mode screenshot made obvious, and it was changed on 2026-11-29. Headings use a serif, the body text a plain sans-serif. The aim is a premium, calm, document-first look that does not read as a default template.
 - **Where the colours live.** `frontend/src/index.css`. Each colour is a CSS variable with a light value in `:root` and a dark value in `.dark`. Main light values: canvas `#f7f5f0`, surface `#ffffff`, sunken `#efece4`, line `#e2ddd0`, ink `#1a1c2b`, ink-soft `#494d5e`, ink-faint `#666a7a`, brand `#4f46e5`, brand-hover `#4338ca`, brand-strong `#4036c9`, brand-soft `#ece9fd`, mark `#f6c945`, mark-ink `#4a3600`. Main dark values: canvas `#0f1117`, surface `#171a23`, sunken `#1e2230`, line `#2b3040`, ink `#ece9e1`, ink-soft `#b7bac7`, ink-faint `#8e92a3`, brand `#5a52e6`, brand-hover `#4a42d4`, brand-strong `#a9a6ff`, brand-soft `#24264d`, mark `#e8bf3c`, mark-ink `#f5dc8a`. Success, warning and error each have a base, a soft background and an ink (text) variant. Components never use a raw hex value: they use the names below, so a change in one place changes the whole app.
