@@ -54,8 +54,8 @@ Exit criteria: both servers run on the owner's laptop, the repository is on GitH
 The UI is built against a typed mock-data layer that mirrors the planned API shapes, so Phase 3 replaces mocks without rewrites.
 
 - P2.1 Design tokens, light and dark theme, layout shell. Done: built 2026-11-28, run on the owner's laptop, merged by pull request #7 on 2026-11-29 (TD-021).
-- P2.2 Documents dashboard (cards, status badges, empty state). Built 2026-11-29 with sample data (TD-022); not yet run on the laptop.
-- P2.3 Upload UI and processing, failed and retry states.
+- P2.2 Documents dashboard (cards, status badges, empty state). Built 2026-11-29 with sample data (TD-022); built and seen in light mode on the owner's laptop 2026-11-30; pull request not opened yet.
+- P2.3 Upload UI and processing, failed and retry states, delete. Built 2026-12-02 against a pretend server (TD-023); not yet run on the laptop.
 - P2.4 Chat UI with citation chips (mock data).
 - P2.5 Summary, comparison and study screens (skeletons).
 - P2.6 Loading, error and empty-state polish.
