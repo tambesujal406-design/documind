@@ -1,9 +1,17 @@
-import { useState, type ChangeEvent } from 'react'
+import { useCallback, useRef, useState, type ChangeEvent } from 'react'
 import { FileText, Search, Upload } from 'lucide-react'
+import { DeleteDialog } from './DeleteDialog.tsx'
+import { deleteDocument, retryDocument } from './documentsApi.ts'
 import { DocumentCard } from './DocumentCard.tsx'
+import { formatBytes } from './format.ts'
+import { Notices } from './Notices.tsx'
 import { STATUS_LABEL, STATUS_ORDER } from './status.ts'
 import type { DocumentSummary } from './types.ts'
+import { MAX_FILE_BYTES, shortName } from './uploadRules.ts'
 import { useDocuments } from './useDocuments.ts'
+import { useFileDrop } from './useFileDrop.ts'
+import { useNotices } from './useNotices.ts'
+import { useUploads } from './useUploads.ts'
 import {
   DEFAULT_VIEW,
   isFiltering,
@@ -22,6 +30,9 @@ const SORT_OPTIONS: readonly { value: SortKey; label: string }[] = [
 
 const CONTROL =
   'rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-sunken'
+
+const PRIMARY_BUTTON =
+  'inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-hover'
 
 // grid-cols-1 (not the default auto column) lets a long file name shrink and be cut off instead of widening the page.
 const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'
@@ -73,7 +84,7 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 /** Shown when there are no documents at all. */
-function EmptyLibrary() {
+function EmptyLibrary({ onUpload }: { onUpload: () => void }) {
   return (
     <section
       aria-labelledby="empty-title"
@@ -86,9 +97,13 @@ function EmptyLibrary() {
         No documents yet
       </h2>
       <p className="max-w-md text-ink-soft">
-        Upload a PDF to ask it questions, get summaries and study from it. Uploading arrives in the
-        next step of the build.
+        Upload a PDF to ask it questions, get summaries and study from it. You can also drop a PDF
+        anywhere on this page.
       </p>
+      <button type="button" onClick={onUpload} className={`${PRIMARY_BUTTON} mt-2`}>
+        <Upload className="h-4 w-4" aria-hidden="true" />
+        Upload PDF
+      </button>
     </section>
   )
 }
@@ -165,8 +180,14 @@ function Toolbar({ view, onChange }: { view: DocumentView; onChange: (next: Docu
   )
 }
 
+type LibraryProps = {
+  documents: DocumentSummary[]
+  onRetry: (id: string) => Promise<void>
+  onDelete: (doc: DocumentSummary) => void
+}
+
 /** The toolbar and the cards, for when there is at least one document. */
-function Library({ documents }: { documents: DocumentSummary[] }) {
+function Library({ documents, onRetry, onDelete }: LibraryProps) {
   const [view, setView] = useState<DocumentView>(DEFAULT_VIEW)
   const shown = selectDocuments(documents, view)
   const filtering = isFiltering(view)
@@ -192,7 +213,7 @@ function Library({ documents }: { documents: DocumentSummary[] }) {
           <ul className={GRID}>
             {shown.map((doc) => (
               <li key={doc.id}>
-                <DocumentCard doc={doc} />
+                <DocumentCard doc={doc} onRetry={onRetry} onDelete={onDelete} />
               </li>
             ))}
           </ul>
@@ -202,9 +223,67 @@ function Library({ documents }: { documents: DocumentSummary[] }) {
   )
 }
 
-/** The Documents screen: a heading, the upload button (coming soon), and the list in whichever state it is in. */
+/** A cover shown while a file is dragged over the page. It is only a picture: the drop itself is caught by the window. */
+function DropCover() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-canvas/80 p-6 backdrop-blur-sm"
+    >
+      <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-brand bg-surface px-10 py-12 text-center shadow-card">
+        <Upload className="h-8 w-8 text-brand-strong" aria-hidden="true" />
+        <p className="font-display text-xl font-semibold text-ink">Drop PDFs to upload</p>
+        <p className="text-sm text-ink-soft">PDF, up to {formatBytes(MAX_FILE_BYTES)} each</p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The Documents screen: the heading and Upload button, messages, and the list in whichever state it
+ * is in, plus the drag-and-drop cover and the "Delete this document?" question.
+ */
 export function DocumentsPage() {
-  const { state, reload } = useDocuments()
+  const { state, reload, refresh } = useDocuments()
+  const { notices, notify, dismiss } = useNotices()
+  const documentCount = state.kind === 'ready' ? state.documents.length : 0
+  const { uploading, addFiles } = useUploads({ documentCount, refresh, notify })
+  const dragging = useFileDrop((files) => void addFiles(files))
+
+  const pickerRef = useRef<HTMLInputElement>(null)
+  const openPicker = useCallback(() => pickerRef.current?.click(), [])
+
+  const [toDelete, setToDelete] = useState<DocumentSummary | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const retry = useCallback(
+    async (id: string) => {
+      try {
+        await retryDocument(id)
+        await refresh()
+      } catch {
+        notify('error', 'Could not retry that document. Please try again in a moment.')
+      }
+    },
+    [notify, refresh],
+  )
+
+  const confirmDelete = useCallback(
+    async (doc: DocumentSummary) => {
+      setDeleting(true)
+      try {
+        await deleteDocument(doc.id)
+        await refresh()
+        notify('info', `Deleted “${shortName(doc.displayName)}”.`)
+      } catch {
+        notify('error', `Could not delete “${shortName(doc.displayName)}”. Please try again.`)
+      } finally {
+        setDeleting(false)
+        setToDelete(null)
+      }
+    },
+    [notify, refresh],
+  )
 
   return (
     <>
@@ -215,27 +294,56 @@ export function DocumentsPage() {
           </h1>
           <p className="max-w-prose text-ink-soft">Understand Documents. Discover Intelligence.</p>
         </div>
-        <button
-          type="button"
-          disabled
-          title="Uploading arrives in the next step"
-          className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-fg opacity-50"
-        >
-          <Upload className="h-4 w-4" aria-hidden="true" />
-          Upload PDF
-        </button>
+        <div className="flex flex-col items-start gap-1.5 sm:items-end">
+          <button type="button" onClick={openPicker} className={PRIMARY_BUTTON}>
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            Upload PDF
+          </button>
+          <p className="text-xs text-ink-soft">PDF, up to {formatBytes(MAX_FILE_BYTES)} each</p>
+        </div>
+        <input
+          ref={pickerRef}
+          type="file"
+          hidden
+          multiple
+          accept=".pdf,application/pdf"
+          aria-label="Choose PDF files to upload"
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            const files = Array.from(event.target.files ?? [])
+            // Clearing the value lets the same file be chosen again straight afterwards.
+            event.target.value = ''
+            if (files.length > 0) void addFiles(files)
+          }}
+        />
       </div>
 
-      <div className="mt-8">
+      <div className="mt-6 flex flex-col gap-2">
+        <Notices notices={notices} onDismiss={dismiss} />
+        {uploading > 0 && (
+          <p role="status" className="text-sm text-ink-soft">
+            Uploading {uploading} {uploading === 1 ? 'file' : 'files'}…
+          </p>
+        )}
+      </div>
+
+      <div className="mt-6">
         {state.kind === 'loading' && <LoadingList />}
         {state.kind === 'error' && <LoadError onRetry={reload} />}
         {state.kind === 'ready' &&
           (state.documents.length === 0 ? (
-            <EmptyLibrary />
+            <EmptyLibrary onUpload={openPicker} />
           ) : (
-            <Library documents={state.documents} />
+            <Library documents={state.documents} onRetry={retry} onDelete={setToDelete} />
           ))}
       </div>
+
+      {dragging && <DropCover />}
+      <DeleteDialog
+        doc={toDelete}
+        busy={deleting}
+        onCancel={() => setToDelete(null)}
+        onConfirm={(doc) => void confirmDelete(doc)}
+      />
     </>
   )
 }

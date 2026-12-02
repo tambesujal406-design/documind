@@ -19,12 +19,26 @@ export type DocumentSummary = {
   /** Known once the PDF has been opened, so null while it is still queued. */
   pageCount: number | null
   status: DocumentStatus
-  /** The step a processing document is on. Null when it is not processing. */
+  /** The step a processing document is on, or the step a failed one stopped at. Null otherwise. */
   stage: ProcessingStage | null
   /** Passages indexed so far, out of the total. Only known during the `embed` stage. */
   progress: { done: number; total: number } | null
   /** A readable reason, only for failed documents. It never contains text from the document (TD-006). */
   errorMessage: string | null
+  /**
+   * For failed documents: true when trying again can help (a temporary problem such as a rate limit),
+   * false when the file itself is the problem (corrupt, encrypted, no text), as in TD-007.
+   * Meaningless for other statuses.
+   */
+  retryable: boolean
   /** When it was uploaded, as an ISO 8601 timestamp. */
   createdAt: string
 }
+
+/**
+ * What an upload returns. Uploading a file that is already in the library creates nothing
+ * and hands back the existing document (TD-006, same SHA-256 per person).
+ */
+export type UploadResult =
+  | { kind: 'created'; document: DocumentSummary }
+  | { kind: 'duplicate'; document: DocumentSummary }
