@@ -4,7 +4,7 @@
 
 DocuMind is an AI-powered document intelligence platform. Upload PDFs, ask questions and get answers grounded in your documents, with page citations you can click.
 
-> **Status:** early development. Phase 1 (project setup) is complete: the backend and the frontend run on a developer machine and talk to each other. Phase 2 (the frontend) has started: the app shell and the light and dark theme exist. The product features below are **not built yet**. There is no live demo yet (planned for Phase 11).
+> **Status:** early development. Phase 1 (project setup) is complete: the backend and the frontend run on a developer machine and talk to each other. Phase 2 (the frontend) has started: the app shell, the light and dark theme and a Documents screen filled with sample data exist. The product features below are **not built yet**. There is no live demo yet (planned for Phase 11).
 
 ## Planned features
 
@@ -45,7 +45,7 @@ macOS and Linux have not been tested yet.
 
 ## Roadmap
 
-Phase 0 (architecture) and Phase 1 (setup) are done. Phase 2 (frontend design) is in progress, starting with the design tokens, the theme and the layout shell. Next: the rest of Phase 2, Phase 3 backend API, Phase 4 PDF processing, Phase 5 embeddings and retrieval, Phase 6 questions and citations, Phase 7 summaries and comparison, Phase 8 study mode, Phase 9 database, login and security, Phase 10 testing and performance, Phase 11 deployment and polish. Details are in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+Phase 0 (architecture) and Phase 1 (setup) are done. Phase 2 (frontend design) is in progress: the design tokens, the theme, the layout shell and the Documents screen (with sample data) are built. Next: the rest of Phase 2, Phase 3 backend API, Phase 4 PDF processing, Phase 5 embeddings and retrieval, Phase 6 questions and citations, Phase 7 summaries and comparison, Phase 8 study mode, Phase 9 database, login and security, Phase 10 testing and performance, Phase 11 deployment and polish. Details are in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ## Contributing
 

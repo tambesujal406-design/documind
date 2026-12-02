@@ -33,7 +33,7 @@ Delivered: architecture, RAG pipeline design, folder structure, risk list, workf
 
 Rule for this phase: one installation or configuration step at a time, each command explained, wait for the owner's confirmation. No software is assumed installed until the owner confirms.
 
-**Progress (2026-11-27):** P1.1 to P1.7c done. The pull request that records P1.7c in the documents is the last open item. P1.7 was split to keep each milestone small (TD-011).
+**Progress (2026-11-30):** P1.1 to P1.7c done, and the pull request that records P1.7c was merged on 2026-11-29 (pull request #6). Phase 1 is closed. P1.7 was split to keep each milestone small (TD-011).
 
 | ID | Milestone | Outcome |
 |---|---|---|
@@ -53,8 +53,8 @@ Exit criteria: both servers run on the owner's laptop, the repository is on GitH
 
 The UI is built against a typed mock-data layer that mirrors the planned API shapes, so Phase 3 replaces mocks without rewrites.
 
-- P2.1 Design tokens, light and dark theme, layout shell. Built 2026-11-28 and run on the owner's laptop (TD-021); waiting for its pull request and the merge.
-- P2.2 Documents dashboard (cards, status badges, empty state).
+- P2.1 Design tokens, light and dark theme, layout shell. Done: built 2026-11-28, run on the owner's laptop, merged by pull request #7 on 2026-11-29 (TD-021).
+- P2.2 Documents dashboard (cards, status badges, empty state). Built 2026-11-29 with sample data (TD-022); not yet run on the laptop.
 - P2.3 Upload UI and processing, failed and retry states.
 - P2.4 Chat UI with citation chips (mock data).
 - P2.5 Summary, comparison and study screens (skeletons).
