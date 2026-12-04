@@ -1,6 +1,6 @@
 # DocuMind: Tasks
 
-Last updated: 2026-12-02
+Last updated: 2026-12-04
 
 Shared task tracker (see TD-013 in `TECHNICAL_DECISIONS.md`). Before starting a milestone, put your name in the Owner column inside your pull request. One milestone has one owner. Status is Todo, In progress or Done.
 
@@ -25,9 +25,9 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 | ID | Milestone | Owner | Status |
 |---|---|---|---|
 | P2.1 | Design tokens, light and dark theme, layout shell (TD-021) | Sujal | Done. Run on the owner's laptop 2026-11-28, merged by pull request #7 on 2026-11-29 |
-| P2.2 | Documents dashboard (cards, status badges, empty state, search, filter, sort) (TD-022) | Sujal | In progress: built; the owner built and viewed it on the laptop on 2026-11-30 and pushed the branch; its pull request is not opened yet |
-| P2.3 | Upload UI and processing, failed and retry states, delete (TD-023) | Sujal | In progress: built and checked in the sandbox on top of the P2.2 branch; waiting for the owner's laptop check and its pull request |
-| P2.4 | Chat UI with citation chips (mock data) | Sujal | Todo |
+| P2.2 | Documents dashboard (cards, status badges, empty state, search, filter, sort) (TD-022) | Sujal | Done. Built and viewed on the owner's laptop 2026-11-30, merged by pull request #8 on 2026-12-02 |
+| P2.3 | Upload UI and processing, failed and retry states, delete (TD-023) | Sujal | In progress: built; seen running on the owner's laptop 2026-12-02; the branch is not pushed yet and its pull request is not opened |
+| P2.4 | Chat UI with citation chips (mock data) (TD-024) | Sujal | In progress: built and checked in the sandbox on top of the P2.3 branch; waiting for the owner's laptop check |
 | P2.5 | Summary, comparison and study screens (skeletons) | Sujal | Todo |
 | P2.6 | Loading, error and empty-state polish | Sujal | Todo |
 
@@ -45,10 +45,9 @@ The full plan for every phase is in `DEVELOPMENT_ROADMAP.md`. The current state 
 
 | Action | Who | By | Reference |
 |---|---|---|---|
-| Open the P2.2 pull request and merge it ("Create a merge commit"); keep the branch until P2.3 is merged | Owner | Before the P2.3 pull request | TD-022 |
-| Fetch the P2.3 bundle, run `npm run build` and `npm run dev`, and try upload (button and drag and drop), duplicates, rejected files, files renamed with `fail-temporary`, `fail-permanent` and `encrypted`, Retry and Delete, in light, dark and at phone width; report any error word for word, especially about the `Trash2` icon | Owner | Before the P2.3 pull request is merged | TD-023 |
-| Read TD-021, TD-022 and TD-023 and say "agreed" or what to change (TD-013 asks both people to agree to changes in `TECHNICAL_DECISIONS.md`; the collaborator already agreed to TD-020 on pull request #6 on 2026-11-29; the P2.1 pull request is already merged) | Collaborator | Soon | TD-021, TD-022, TD-023 |
-| Enable two-factor authentication on the GitHub account (GitHub shows a banner: required before 2027-01-08, or the account is restricted) | Owner, and the collaborator if they see the same banner | 2027-01-08 | TD-020 |
+| Push the P2.3 branch, open its pull request against `main` and merge it ("Create a merge commit"); the P2.4 branch is built on it | Owner | Before the P2.4 pull request | TD-023 |
+| Fetch the P2.4 bundle, run `npm run build` and `npm run dev`, and try the chat: "Ask questions" on a Ready card, the sample conversation, clicking the page chips and reading the source panel, new questions, an off-topic one, `fail-temporary` and Try again, `?mock=chat-empty` and `?mock=chat-error`, in light, dark and at phone width; report any error word for word, especially about the `Send` icon | Owner | Before the P2.4 pull request is merged | TD-024 |
+| Read TD-021, TD-022, TD-023 and TD-024 and say "agreed" or what to change (TD-013 asks both people to agree to changes in `TECHNICAL_DECISIONS.md`; the collaborator already agreed to TD-020 on pull request #6 on 2026-11-29; the P2.1 and P2.2 pull requests are already merged) | Collaborator | Soon | TD-021, TD-022, TD-023, TD-024 |
 | Follow `SETUP_GUIDE.md` on your own computer and report every step that fails (the first test of a fresh clone on a second computer) | Collaborator | Before the first pull request | `SETUP_GUIDE.md` |
 | Raise Required approvals on `main` from 0 to 1, so each person reviews the other's pull requests | Both agree | After the collaborator's first pull request | TD-020 |
 | Optional extras: private vulnerability reporting, malware alerts, CodeQL scanning | Owner | Before Phase 11 | TD-020 |

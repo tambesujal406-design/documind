@@ -4,7 +4,7 @@ Last verified: 2026-11-25, on the project owner's laptop (Windows 11 Home).
 
 This guide takes you from nothing to both DocuMind servers running on your own computer. Every command here has been run on Windows 11. **Other operating systems have not been tested**, so this guide does not cover them yet.
 
-**What you get at this stage:** a backend with one endpoint (`/health`) and a frontend home page that shows whether it can reach the backend. The product features (upload, chat, summaries) are built in later phases (see `DEVELOPMENT_ROADMAP.md`).
+**What you get at this stage:** a backend with one endpoint (`/health`) and a frontend with a Documents screen and a Chat screen that run on pretend (sample) data, because the backend cannot read a PDF or answer a question yet, and a "Connection" box that shows whether the frontend can reach the backend. The real upload, chat and summaries are built in later phases (see `DEVELOPMENT_ROADMAP.md`).
 
 ## 1. What you need first
 
