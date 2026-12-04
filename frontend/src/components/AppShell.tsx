@@ -15,6 +15,9 @@ import {
   MessageSquare,
   X,
 } from 'lucide-react'
+import { Link } from '../router/Link.tsx'
+import type { Route } from '../router/route.ts'
+import { useRoute } from '../router/useRoute.ts'
 import { useTheme } from '../theme.ts'
 import { BackendStatus } from './BackendStatus.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
@@ -25,18 +28,17 @@ type NavItem = {
   id: string
   label: string
   icon: IconType
-  /** False means "planned": shown greyed out with a "Soon" tag and not clickable. */
-  available: boolean
+  /** Where the item goes, or null when the screen is "planned": shown greyed out with a "Soon" tag and not clickable. */
+  route: Route | null
 }
 
-// Later milestones switch items to available as their screens are built. A router
-// (React Router, TD-001) replaces the plain link below when the second screen exists.
+// Later milestones give the remaining items a route as their screens are built (TD-024 explains the small router).
 const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'documents', label: 'Documents', icon: FileText, available: true },
-  { id: 'chat', label: 'Chat', icon: MessageSquare, available: false },
-  { id: 'summaries', label: 'Summaries', icon: ListChecks, available: false },
-  { id: 'compare', label: 'Compare', icon: ArrowLeftRight, available: false },
-  { id: 'study', label: 'Study mode', icon: GraduationCap, available: false },
+  { id: 'documents', label: 'Documents', icon: FileText, route: { name: 'documents' } },
+  { id: 'chat', label: 'Chat', icon: MessageSquare, route: { name: 'chat', documentId: null } },
+  { id: 'summaries', label: 'Summaries', icon: ListChecks, route: null },
+  { id: 'compare', label: 'Compare', icon: ArrowLeftRight, route: null },
+  { id: 'study', label: 'Study mode', icon: GraduationCap, route: null },
 ]
 
 const iconButton =
@@ -66,6 +68,8 @@ function Brand() {
 
 /** Logo, navigation and connection status. Used twice: the fixed sidebar (wide screens) and the menu drawer (phones). */
 function SidebarContent({ onClose }: { onClose?: () => void }) {
+  const current = useRoute()
+
   return (
     <div className="flex h-full flex-col gap-6 px-4 py-5">
       <div className="flex items-center justify-between">
@@ -79,17 +83,22 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
 
       <nav aria-label="Main">
         <ul className="flex flex-col gap-1">
-          {NAV_ITEMS.map(({ id, label, icon: Icon, available }) => (
+          {NAV_ITEMS.map(({ id, label, icon: Icon, route }) => (
             <li key={id}>
-              {available ? (
-                <a
-                  href="/"
-                  aria-current="page"
-                  className="flex items-center gap-3 rounded-lg bg-brand-soft px-3 py-2 text-sm font-medium text-brand-strong"
+              {route ? (
+                <Link
+                  to={route}
+                  onNavigate={onClose}
+                  aria-current={current.name === route.name ? 'page' : undefined}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    current.name === route.name
+                      ? 'bg-brand-soft text-brand-strong'
+                      : 'text-ink-soft hover:bg-sunken hover:text-ink'
+                  }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {label}
-                </a>
+                </Link>
               ) : (
                 <span
                   aria-disabled="true"
@@ -121,8 +130,23 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { preference, setPreference } = useTheme()
+  const route = useRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const previousScreen = useRef(route.name)
+
+  // The chat fills the whole height, with its own scrolling message list and a question box that stays
+  // at the bottom. Every other screen is a normal scrolling page.
+  const fill = route.name === 'chat'
+
+  // After moving to another screen, put keyboard focus at the top of it, so screen-reader and keyboard
+  // users start there. Not on the first load, and not when only the document in the address changes.
+  useEffect(() => {
+    if (previousScreen.current === route.name) return
+    previousScreen.current = route.name
+    mainRef.current?.focus()
+  }, [route.name])
 
   // The drawer is a native <dialog>: the browser gives it a backdrop, traps keyboard
   // focus inside it and closes it on Escape. This effect only keeps it in step with state.
@@ -159,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {menuOpen && <SidebarContent onClose={() => setMenuOpen(false)} />}
       </dialog>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={`flex min-w-0 flex-1 flex-col ${fill ? 'h-dvh' : ''}`}>
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur sm:px-6 lg:px-10">
           <div className="flex items-center gap-2 lg:hidden">
             <button
@@ -178,7 +202,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-10">
+        <main
+          id="content"
+          ref={mainRef}
+          tabIndex={-1}
+          className={
+            fill
+              ? 'flex min-h-0 w-full flex-1 flex-col overflow-hidden focus:outline-none'
+              : 'mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none sm:px-6 lg:px-10'
+          }
+        >
           {children}
         </main>
       </div>

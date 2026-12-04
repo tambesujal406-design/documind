@@ -3,6 +3,7 @@
 // is the one file to delete then. It must not exist in a build that talks to a real backend.
 //
 // The list lives in memory, so a page reload starts again from the sample documents.
+// (The ?mock= words are read by helpers shared with the chat's pretend server: ../mockSupport.ts.)
 // The documents that come with the sample stay as they are. Only what you upload or retry moves.
 //
 // Add ?mock=... to the address (you can combine words with commas, e.g. ?mock=empty,fast):
@@ -16,6 +17,7 @@
 //   fail-permanent  fails straight away because no text can be read, so Retry is not offered
 //   encrypted       is refused by the server as password protected
 
+import { latency, mockModes as modes, pause } from '../mockSupport.ts'
 import { UploadRejectedError } from './errors.ts'
 import { LIMIT_MESSAGE, MAX_DOCUMENTS } from './uploadRules.ts'
 import type { DocumentSummary, ProcessingStage, UploadResult } from './types.ts'
@@ -159,38 +161,8 @@ const TEMPORARY_FAILURE =
 const PERMANENT_FAILURE =
   'No text could be extracted. This looks like a scanned PDF, and reading scanned pages is planned for a later version.'
 
-/** The ?mock= words in the address. */
-function modes(): ReadonlySet<string> {
-  const raw = new URLSearchParams(window.location.search).get('mock') ?? ''
-  return new Set(
-    raw
-      .split(',')
-      .map((word) => word.trim())
-      .filter((word) => word !== ''),
-  )
-}
-
 /** How long one processing step takes. */
 const stepMilliseconds = () => (modes().has('fast') ? 120 : 1100)
-
-/** Wait for a while, or stop early (and reject) if the request is cancelled. */
-function pause(milliseconds: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) return reject(new DOMException('Cancelled', 'AbortError'))
-    const timer = window.setTimeout(resolve, milliseconds)
-    signal?.addEventListener(
-      'abort',
-      () => {
-        window.clearTimeout(timer)
-        reject(new DOMException('Cancelled', 'AbortError'))
-      },
-      { once: true },
-    )
-  })
-}
-
-/** How long a request takes, shorter with ?mock=fast. */
-const latency = (normal: number) => (modes().has('fast') ? Math.round(normal / 10) : normal)
 
 // ---------------------------------------------------------------------------------------------
 // The in-memory "database"

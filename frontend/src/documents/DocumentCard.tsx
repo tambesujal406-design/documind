@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FileText, Trash2 } from 'lucide-react'
+import { Link } from '../router/Link.tsx'
 import { formatAge, formatBytes, formatPages } from './format.ts'
 import { StatusBadge } from './StatusBadge.tsx'
 import type { DocumentSummary, ProcessingStage } from './types.ts'
@@ -67,7 +68,7 @@ function RetryButton({ doc, onRetry }: { doc: DocumentSummary; onRetry: (id: str
 
 type DetailProps = { doc: DocumentSummary; onRetry: (id: string) => Promise<void> }
 
-/** The extra block under the header, which depends on the status. Ready documents have none. */
+/** The extra block under the header, which depends on the status. A Ready document offers to chat. */
 function StatusDetail({ doc, onRetry }: DetailProps) {
   switch (doc.status) {
     case 'processing':
@@ -93,7 +94,15 @@ function StatusDetail({ doc, onRetry }: DetailProps) {
     case 'needs_reindex':
       return <p className="text-sm text-ink-soft">Its search index is out of date and needs rebuilding.</p>
     case 'ready':
-      return null
+      return (
+        <Link
+          to={{ name: 'chat', documentId: doc.id }}
+          aria-label={`Ask questions about ${doc.displayName}`}
+          className="w-fit rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sunken"
+        >
+          Ask questions
+        </Link>
+      )
   }
 }
 
