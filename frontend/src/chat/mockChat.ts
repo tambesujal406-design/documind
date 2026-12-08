@@ -3,8 +3,9 @@
 // this is the one file to delete then. It must not exist in a build that talks to a real backend.
 //
 // Nothing here reads a PDF or calls an AI. The "Operating Systems Notes" sample document has a few
-// canned answers about deadlock, scheduling, paging and processes. Every other document gets one
-// clearly-labelled sample answer. The conversations live in memory, so a page reload starts again.
+// canned answers about deadlock, scheduling, paging and processes, quoting the passages in
+// ../sample/passages.ts. Every other document gets one clearly-labelled sample answer. The
+// conversations live in memory, so a page reload starts again.
 //
 // ?mock= words (see also ../mockSupport.ts, where `fast` makes everything about ten times quicker):
 //   chat-empty  the sample document starts with no conversation (shows the suggested questions)
@@ -16,55 +17,23 @@
 
 import { fetchDocuments } from '../documents/documentsApi.ts'
 import { latency, mockModes, pause } from '../mockSupport.ts'
+import {
+  DEADLOCK_A,
+  DEADLOCK_B,
+  PAGING_A,
+  PAGING_B,
+  PROCESS_A,
+  PROCESS_B,
+  SCHEDULING_A,
+  SCHEDULING_B,
+  toCitations,
+  type Passage,
+} from '../sample/passages.ts'
 import { cleanQuestion } from './questionRules.ts'
-import type { AssistantMessage, ChatMessage, Citation } from './types.ts'
+import type { AssistantMessage, ChatMessage } from './types.ts'
 
 /** The sample document that has real-looking answers. */
 const SAMPLE_DOCUMENT_ID = 'doc-1'
-
-type Passage = { page: number; snippet: string }
-
-// Short passages written for this sample. They stand in for text a real PDF would give.
-const PROCESS_A: Passage = {
-  page: 9,
-  snippet:
-    'A process is a program in execution. A thread is a basic unit of CPU utilisation; threads belonging to the same process share its code, data and open files.',
-}
-const PROCESS_B: Passage = {
-  page: 12,
-  snippet:
-    'Creating a thread is much cheaper than creating a process, and switching between threads of one process involves less work than a full process context switch.',
-}
-const SCHEDULING_A: Passage = {
-  page: 23,
-  snippet:
-    'In round-robin scheduling each process receives the CPU for one time quantum. If it has not finished when the quantum expires, it is preempted and placed at the tail of the ready queue.',
-}
-const SCHEDULING_B: Passage = {
-  page: 25,
-  snippet:
-    'The performance of round-robin depends heavily on the size of the quantum. If the quantum is very large the policy degenerates to FCFS; if it is very small, the overhead of context switching dominates.',
-}
-const DEADLOCK_A: Passage = {
-  page: 41,
-  snippet:
-    'A deadlock can arise only if four conditions hold simultaneously in a system: mutual exclusion, hold and wait, no preemption, and circular wait.',
-}
-const DEADLOCK_B: Passage = {
-  page: 43,
-  snippet:
-    'Deadlock prevention works by ensuring that at least one of the four necessary conditions can never hold. Imposing a total ordering on resource types makes a circular wait impossible.',
-}
-const PAGING_A: Passage = {
-  page: 57,
-  snippet:
-    'Paging divides physical memory into fixed-size blocks called frames and logical memory into blocks of the same size called pages. When a process runs, its pages can be loaded into any available frames.',
-}
-const PAGING_B: Passage = {
-  page: 61,
-  snippet:
-    'The translation look-aside buffer (TLB) is a small, fast associative cache of page-table entries. A TLB hit avoids the extra memory access that a page-table lookup would otherwise need.',
-}
 
 type Rule = { matches: RegExp; text: string; passages: Passage[] }
 
@@ -99,16 +68,6 @@ const OPERATING_SYSTEMS_RULES: readonly Rule[] = [
 
 let counter = 0
 const nextId = () => `msg-${(counter += 1)}`
-
-function toCitations(documentId: string, documentName: string, passages: readonly Passage[]): Citation[] {
-  return passages.map((passage, index) => ({
-    label: `S${index + 1}`,
-    documentId,
-    documentName,
-    page: passage.page,
-    snippet: passage.snippet,
-  }))
-}
 
 function notFound(documentName: string): AssistantMessage {
   return {

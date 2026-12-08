@@ -28,17 +28,17 @@ type NavItem = {
   id: string
   label: string
   icon: IconType
-  /** Where the item goes, or null when the screen is "planned": shown greyed out with a "Soon" tag and not clickable. */
-  route: Route | null
+  /** Where the item goes. A screen that is planned but not built yet would be shown greyed out with a "Soon" tag. */
+  route: Route
 }
 
-// Later milestones give the remaining items a route as their screens are built (TD-024 explains the small router).
+// Every screen of the app has its place here (TD-024 explains the small router, TD-025 the last three screens).
 const NAV_ITEMS: readonly NavItem[] = [
   { id: 'documents', label: 'Documents', icon: FileText, route: { name: 'documents' } },
   { id: 'chat', label: 'Chat', icon: MessageSquare, route: { name: 'chat', documentId: null } },
-  { id: 'summaries', label: 'Summaries', icon: ListChecks, route: null },
-  { id: 'compare', label: 'Compare', icon: ArrowLeftRight, route: null },
-  { id: 'study', label: 'Study mode', icon: GraduationCap, route: null },
+  { id: 'summaries', label: 'Summaries', icon: ListChecks, route: { name: 'summaries', documentId: null } },
+  { id: 'compare', label: 'Compare', icon: ArrowLeftRight, route: { name: 'compare', documentIds: null } },
+  { id: 'study', label: 'Study mode', icon: GraduationCap, route: { name: 'study', documentId: null, mode: null } },
 ]
 
 const iconButton =
@@ -85,32 +85,19 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ id, label, icon: Icon, route }) => (
             <li key={id}>
-              {route ? (
-                <Link
-                  to={route}
-                  onNavigate={onClose}
-                  aria-current={current.name === route.name ? 'page' : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    current.name === route.name
-                      ? 'bg-brand-soft text-brand-strong'
-                      : 'text-ink-soft hover:bg-sunken hover:text-ink'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {label}
-                </Link>
-              ) : (
-                <span
-                  aria-disabled="true"
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-faint"
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {label}
-                  <span className="ml-auto rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-soft">
-                    Soon
-                  </span>
-                </span>
-              )}
+              <Link
+                to={route}
+                onNavigate={onClose}
+                aria-current={current.name === route.name ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  current.name === route.name
+                    ? 'bg-brand-soft text-brand-strong'
+                    : 'text-ink-soft hover:bg-sunken hover:text-ink'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {label}
+              </Link>
             </li>
           ))}
         </ul>
@@ -136,9 +123,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null)
   const previousScreen = useRef(route.name)
 
-  // The chat fills the whole height, with its own scrolling message list and a question box that stays
-  // at the bottom. Every other screen is a normal scrolling page.
-  const fill = route.name === 'chat'
+  // The chat, summaries, comparison and study screens fill the whole height: a title bar that stays put,
+  // content that scrolls by itself, and (on wide screens) the source panel beside it. The Documents screen
+  // and the "page not found" screen are normal scrolling pages.
+  const fill = route.name !== 'documents' && route.name !== 'notFound'
 
   // After moving to another screen, put keyboard focus at the top of it, so screen-reader and keyboard
   // users start there. Not on the first load, and not when only the document in the address changes.
