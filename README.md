@@ -4,7 +4,7 @@
 
 DocuMind is an AI-powered document intelligence platform. Upload PDFs, ask questions and get answers grounded in your documents, with page citations you can click.
 
-> **Status:** early development. Phase 1 (project setup) is complete: the backend and the frontend run on a developer machine and talk to each other. Phase 2 (the frontend) has started: the app shell, the light and dark theme, a Documents screen with pretend upload, processing, retry and delete, and a Chat screen with pretend answers and clickable page citations exist (all sample data, no backend for them yet). The product features below are **not built yet**. There is no live demo yet (planned for Phase 11).
+> **Status:** early development. Phase 1 (project setup) is complete: the backend and the frontend run on a developer machine and talk to each other. Phase 2 (the frontend) has started: the app shell, the light and dark theme, a Documents screen with pretend upload, processing, retry and delete, a Chat screen with pretend answers and clickable page citations, and Summaries, Compare and Study mode screens with sample results exist (all sample data, no backend for them yet). The product features below are **not built yet**. There is no live demo yet (planned for Phase 11).
 
 ## Planned features
 

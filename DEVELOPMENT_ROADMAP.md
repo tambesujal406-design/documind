@@ -1,6 +1,6 @@
 # DocuMind: Development Roadmap
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 ## How to read this
 
@@ -55,9 +55,9 @@ The UI is built against a typed mock-data layer that mirrors the planned API sha
 
 - P2.1 Design tokens, light and dark theme, layout shell. Done: built 2026-11-28, run on the owner's laptop, merged by pull request #7 on 2026-11-29 (TD-021).
 - P2.2 Documents dashboard (cards, status badges, empty state). Done: built 2026-11-29 with sample data (TD-022), built and seen in light mode on the owner's laptop 2026-11-30, merged by pull request #8 on 2026-12-02.
-- P2.3 Upload UI and processing, failed and retry states, delete. Built 2026-12-02 against a pretend server (TD-023); seen running on the owner's laptop 2026-12-02; branch not pushed yet.
-- P2.4 Chat UI with citation chips (mock data). Built 2026-12-04 against a pretend server, with a small router of our own instead of React Router (TD-024); waiting for the owner's laptop check.
-- P2.5 Summary, comparison and study screens (skeletons).
+- P2.3 Upload UI and processing, failed and retry states, delete. Built 2026-12-02 against a pretend server (TD-023); seen running on the owner's laptop 2026-12-02; branch pushed, pull request not opened.
+- P2.4 Chat UI with citation chips (mock data). Built 2026-12-04 against a pretend server, with a small router of our own instead of React Router (TD-024); seen running on the owner's laptop 2026-12-04; branch pushed, pull request not opened.
+- P2.5 Summary, comparison and study screens (skeletons). Built 2026-12-08 against a pretend server (TD-025), with one shared set of states (loading, nothing made yet, working, failed, ready) for all three; waiting for the owner's laptop check.
 - P2.6 Loading, error and empty-state polish.
 
 ## Phase 3: Backend architecture and API (outline)
@@ -98,12 +98,12 @@ The UI is built against a typed mock-data layer that mirrors the planned API sha
 
 ## Phase 7: Summarization (7A) and comparison (7B) (outline)
 
-- 7A: section detection, section-by-section then whole-document summaries with caching, key points and terminology.
-- 7B: aligned retrieval across documents, structured comparison report, UI.
+- 7A: section detection, section-by-section then whole-document summaries with caching, key points and terminology. The screen already exists (P2.5, TD-025): Phase 7A replaces `generated/mockGenerated.ts` (with the matching part of `generated/generatedApi.ts`) and the `sample/` folder, and decides how a long generation is waited for (polling or progress, TD-007).
+- 7B: aligned retrieval across documents, structured comparison report. The comparison screen exists (P2.5); TD-003 has no table for stored comparisons, so decide here whether to add one. The report's shape is `ComparisonContent` in `frontend/src/compare/types.ts`.
 
 ## Phase 8: Smart Study Mode (outline)
 
-Multiple-choice questions, flashcards, exam questions and revision notes, generated as validated structured output and cached.
+Multiple-choice questions, flashcards, exam questions and revision notes, generated as validated structured output and cached. The screens exist (P2.5, TD-025) and expect the shapes in `frontend/src/study/types.ts`; Phase 8 replaces the study part of `generated/mockGenerated.ts`.
 
 ## Phase 9: Database integration, authentication and security (outline)
 
