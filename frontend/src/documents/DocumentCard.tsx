@@ -1,4 +1,5 @@
-import { FileText } from 'lucide-react'
+import { useState } from 'react'
+import { FileText, Trash2 } from 'lucide-react'
 import { formatAge, formatBytes, formatPages } from './format.ts'
 import { StatusBadge } from './StatusBadge.tsx'
 import type { DocumentSummary, ProcessingStage } from './types.ts'
@@ -44,8 +45,30 @@ function ProcessingProgress({ doc }: { doc: DocumentSummary }) {
   )
 }
 
-/** The extra line under the header, which depends on the status. Ready documents have none. */
-function StatusDetail({ doc }: { doc: DocumentSummary }) {
+/** The Retry button on a failed document. It is disabled while the request is on its way, so a double click does nothing. */
+function RetryButton({ doc, onRetry }: { doc: DocumentSummary; onRetry: (id: string) => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      aria-label={`Retry processing ${doc.displayName}`}
+      onClick={() => {
+        setBusy(true)
+        void onRetry(doc.id).finally(() => setBusy(false))
+      }}
+      className="w-fit rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-sunken disabled:opacity-60"
+    >
+      {busy ? 'Retrying…' : 'Retry'}
+    </button>
+  )
+}
+
+type DetailProps = { doc: DocumentSummary; onRetry: (id: string) => Promise<void> }
+
+/** The extra block under the header, which depends on the status. Ready documents have none. */
+function StatusDetail({ doc, onRetry }: DetailProps) {
   switch (doc.status) {
     case 'processing':
       return <ProcessingProgress doc={doc} />
@@ -53,9 +76,19 @@ function StatusDetail({ doc }: { doc: DocumentSummary }) {
       return <p className="text-sm text-ink-soft">Waiting in the queue.</p>
     case 'failed':
       return (
-        <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad-ink">
-          {doc.errorMessage ?? 'Processing failed.'}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <p className="w-full rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad-ink">
+            {doc.errorMessage ?? 'Processing failed.'}
+          </p>
+          {doc.retryable ? (
+            <RetryButton doc={doc} onRetry={onRetry} />
+          ) : (
+            <p className="text-xs text-ink-soft">
+              Trying again will not help, because the file itself is the problem. Delete it and upload a
+              corrected copy.
+            </p>
+          )}
+        </div>
       )
     case 'needs_reindex':
       return <p className="text-sm text-ink-soft">Its search index is out of date and needs rebuilding.</p>
@@ -64,8 +97,14 @@ function StatusDetail({ doc }: { doc: DocumentSummary }) {
   }
 }
 
+type CardProps = {
+  doc: DocumentSummary
+  onRetry: (id: string) => Promise<void>
+  onDelete: (doc: DocumentSummary) => void
+}
+
 /** One document in the list: its name, size and status, what is happening to it, and when it was added. */
-export function DocumentCard({ doc }: { doc: DocumentSummary }) {
+export function DocumentCard({ doc, onRetry, onDelete }: CardProps) {
   const details = [doc.pageCount === null ? null : formatPages(doc.pageCount), formatBytes(doc.sizeBytes)]
     .filter((part) => part !== null)
     .join(' · ')
@@ -82,8 +121,17 @@ export function DocumentCard({ doc }: { doc: DocumentSummary }) {
           </h3>
           <p className="mt-0.5 text-sm text-ink-soft">{details}</p>
         </div>
+        <button
+          type="button"
+          aria-label={`Delete ${doc.displayName}`}
+          title="Delete"
+          onClick={() => onDelete(doc)}
+          className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint transition-colors hover:bg-bad-soft hover:text-bad-ink"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
-      <StatusDetail doc={doc} />
+      <StatusDetail doc={doc} onRetry={onRetry} />
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
         <StatusBadge status={doc.status} />
         <span className="text-xs text-ink-soft">Added {formatAge(doc.createdAt)}</span>
