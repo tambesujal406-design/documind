@@ -1,6 +1,6 @@
 # DocuMind: Development Roadmap
 
-Last updated: 2026-11-29
+Last updated: 2026-12-04
 
 ## How to read this
 
@@ -54,9 +54,9 @@ Exit criteria: both servers run on the owner's laptop, the repository is on GitH
 The UI is built against a typed mock-data layer that mirrors the planned API shapes, so Phase 3 replaces mocks without rewrites.
 
 - P2.1 Design tokens, light and dark theme, layout shell. Done: built 2026-11-28, run on the owner's laptop, merged by pull request #7 on 2026-11-29 (TD-021).
-- P2.2 Documents dashboard (cards, status badges, empty state). Built 2026-11-29 with sample data (TD-022); built and seen in light mode on the owner's laptop 2026-11-30; pull request not opened yet.
-- P2.3 Upload UI and processing, failed and retry states, delete. Built 2026-12-02 against a pretend server (TD-023); not yet run on the laptop.
-- P2.4 Chat UI with citation chips (mock data).
+- P2.2 Documents dashboard (cards, status badges, empty state). Done: built 2026-11-29 with sample data (TD-022), built and seen in light mode on the owner's laptop 2026-11-30, merged by pull request #8 on 2026-12-02.
+- P2.3 Upload UI and processing, failed and retry states, delete. Built 2026-12-02 against a pretend server (TD-023); seen running on the owner's laptop 2026-12-02; branch not pushed yet.
+- P2.4 Chat UI with citation chips (mock data). Built 2026-12-04 against a pretend server, with a small router of our own instead of React Router (TD-024); waiting for the owner's laptop check.
 - P2.5 Summary, comparison and study screens (skeletons).
 - P2.6 Loading, error and empty-state polish.
 
@@ -120,6 +120,6 @@ Nothing is deployed before this phase, and not before Phases 9 and 10 are comple
 - P11.1 Final security review of the already-public repository (TD-020): a full-history secret scan, a review of the GitHub security settings and the ruleset, the dependency audit results, and a check that the documents contain no private details. The `LICENSE` file (AGPL-3.0, from TD-017) has been in the repository since P1.7b.
 - P11.2 Choose and set up the backend host after re-checking live pricing: persistent volume, one instance, environment variables, and enough memory and disk for ChromaDB (TD-016).
 - P11.3 Deploy the backend, with CORS limited to the frontend domain, then check `/health` and a restart-recovery test.
-- P11.4 Deploy the frontend on Vercel (`frontend/` as the root directory, `VITE_API_BASE_URL` set).
+- P11.4 Deploy the frontend on Vercel (`frontend/` as the root directory, `VITE_API_BASE_URL` set, and a rewrite that serves `index.html` for unknown paths, so a reload of `/chat/<document id>` works; TD-024).
 - P11.5 Demo guardrails: per-user quotas, upload limits, data notice.
 - P11.6 `DEPLOYMENT.md`, README with screenshots and an architecture diagram, final cleanup, and the live URL for both LinkedIn posts.

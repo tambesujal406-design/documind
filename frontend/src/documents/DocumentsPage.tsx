@@ -12,6 +12,7 @@ import { useDocuments } from './useDocuments.ts'
 import { useFileDrop } from './useFileDrop.ts'
 import { useNotices } from './useNotices.ts'
 import { useUploads } from './useUploads.ts'
+import { usePageTitle } from '../usePageTitle.ts'
 import {
   DEFAULT_VIEW,
   isFiltering,
@@ -244,6 +245,7 @@ function DropCover() {
  * is in, plus the drag-and-drop cover and the "Delete this document?" question.
  */
 export function DocumentsPage() {
+  usePageTitle('Documents')
   const { state, reload, refresh } = useDocuments()
   const { notices, notify, dismiss } = useNotices()
   const documentCount = state.kind === 'ready' ? state.documents.length : 0
